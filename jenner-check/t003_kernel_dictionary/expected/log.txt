@@ -1,0 +1,120 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* point the kernel library at a scratch location */
+5          libname kernel "." ;
+NOTE: Libref KERNEL was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_973d69ac22fe4ecfa5ddfabdea073a8c
+6
+7          /*
+8            PROGRAM     KERNEL
+9            DESCRIPTION Creates four SAS data sets: library, object, location and property,
+10                       and fills in these datasets wiht meta data
+11           USAGE       define library in %let libref = <libref>;
+12           PARAMETERS  libref  - is the name of the library that stores created data sets
+13           REQUIRES
+14           AUTHORS     T.Kolosova and S.Berestizhevsky
+15         */
+16         %let libref = kernel ;
+17
+18         data &libref..library ;
+19            length LIBRARY $ 8 ; label LIBRARY = "SAS library name" ;
+20            length LOCATION $ 80 ;
+21               label LOCATION = "Operating system-specic file name for SAS library" ;
+22            infile datalines delimiter=',';
+23            input LIBRARY $ LOCATION $;
+24            datalines;
+27         ;
+28         run ;
+
+NOTE: The data set KERNEL.LIBRARY has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+29
+30         data &libref..object ;
+31            length TABLE $ 32 ; label TABLE = "Table name" ;
+32            length TITLE $ 80 ; label TITLE = "Table title" ;
+33            length DATASET $ 32 ;
+34               label DATASET = "SAS or R dataset name where data of the table is stored" ;
+35            infile datalines delimiter=',';
+36            input TABLE $ TITLE $ DATASET $;
+37            datalines;
+58         ;
+59         run ;
+
+NOTE: The data set KERNEL.OBJECT has 20 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60
+61         data &libref..location;
+62            length TABLE $ 32 ; label TABLE = "Table name" ;
+63            length LIBRARY $ 8 ; label LIBRARY = "SAS library name" ;
+64            infile datalines delimiter=',';
+65            input TABLE $ LIBRARY $;
+66            datalines;
+87         ;
+88         run ;
+
+NOTE: The data set KERNEL.LOCATION has 20 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+89
+90         data &libref..property ;
+91            length TABLE $ 32 ; label TABLE = "Table name" ;
+92            length COLUMN $ 32 ; label COLUMN = "Column name" ;
+93            length TITLE $ 80 ; label TITLE = "Column title" ;
+94            length TYPE $ 1 ; label TYPE = "Column data type: C�character or N�numeric" ;
+95            length LENGTH 8 ; label LENGTH = "Column length" ;
+96            length ATTRIBUT $ 2 ; label ATTRIBUT = "Column property: P�primary key" ;
+97            length DOMTAB $ 32 ; label DOMTAB = "Domain table name" ;
+98            length DOMCOL $ 32 ; label DOMCOL = "Domain column name" ;
+99            length MEANTAB $ 32 ; label MEANTAB = "Meaning table name" ;
+100           length MEANCOL $ 32; label MEANCOL = "Meaning column name" ;
+101           length INITVAL $ 80 ; label INITVAL = "Initial column�s value" ;
+102           length FORMULA $ 80 ; label FORMULA = "The formula for the computed column" ;
+103           length MISSING $ 1 ; label MISSING = "Code of missing value" ;
+104           length MESSAGE 8 ; label MESSAGE = "Error message identification number" ;
+105           infile datalines delimiter=',';
+106           input TABLE $ COLUMN $ TITLE $ TYPE $ LENGTH ATTRIBUT $ DOMTAB $ DOMCOL $
+107                 MEANTAB $ MEANCOL $ INITVAL $ FORMULA $ MISSING $ MESSAGE;
+108           datalines;
+230        ;
+231        run ;
+
+NOTE: The data set KERNEL.PROPERTY has 100 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+232
+233        /***/
+234
+235        proc print data=kernel.library ; run ;
+
+NOTE: There were 2 observations read from the data set KERNEL.LIBRARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+236        proc freq data=kernel.property ;
+237           tables table ;
+238        run ;
+NOTE: There were 100 observations read from the data set KERNEL.PROPERTY.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

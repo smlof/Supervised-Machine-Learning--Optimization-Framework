@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T08:00:50.355521Z",
+  "_captured_run_id": "r_ede09ca293334760857557e1c340a8d4",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.POLICIES has 12 observations and 4 variables.",
+    "NOTE: There were 1 observations read from the data set WORK.POLICIES.",
+    "NOTE: The data set WORK.BOOT_UNI has 40 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

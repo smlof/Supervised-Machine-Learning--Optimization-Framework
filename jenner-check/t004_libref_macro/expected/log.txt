@@ -1,0 +1,98 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* point the kernel library at a scratch location */
+5          libname kernel "." ;
+NOTE: Libref KERNEL was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_1fc9dff6206e492f84dc7d1caf64a1cc
+6
+7          /* library table as kernel.sas builds it, with the locations pointed at the working directory */
+8          data kernel.library ;
+9             length LIBRARY $ 8 ;
+10            length LOCATION $ 80 ;
+11            infile datalines delimiter=',';
+12            input LIBRARY $ LOCATION $;
+13            datalines;
+16         ;
+17         run ;
+
+NOTE: The data set KERNEL.LIBRARY has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+18
+19         /*
+20            PROGRAM     LIBREF
+21            DESCRIPTION Assigns SAS library references according to the Library table meta data
+22            USAGE       %libref(libname);
+23            PARAMETERS  libname - is the name of the library storing the library data set
+24            REQUIRES    The Library data set corresponding to the Library table
+25            AUTHORS     T.Kolosova and S.Berestizhevsky
+26         */
+27
+28           %macro libref (libname) ;
+29
+30            /*
+31            The following DATA step creates macro variables and fills them with data from
+32            the library data set:
+33            libs - contains the number of libraries, defined in the library data set
+34            lib  - is a series of macro variables containing names of the libraries
+35            loc  - is a series of macro variables containing physical locations of these libraries.
+36            */
+37
+38            %let libs = 0 ;
+39            data _null_ ;
+40               set &libname..Library ;
+41               call symput("libs", _n_) ;
+42               call symput("lib" || left(_n_), trim(library)) ;
+43               call symput("loc" || left(_n_),trim(location)) ;
+44            run ;
+45
+46            /*
+47            The following loop generates required LIBNAME statements.
+48            */
+49
+50            %if &libs > 0 %then
+51               %do i = 1 %to &libs ;
+52                  libname &&lib&i "&&loc&i" ;
+53               %end ;
+54
+55           %mend libref ;
+56
+57           %libref(kernel) ;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 2 observations read from the data set KERNEL.LIBRARY.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Libref KERNEL was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_1fc9dff6206e492f84dc7d1caf64a1cc
+NOTE: Libref DATA refers to the same physical library as KERNEL.
+NOTE: Libref DATA was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_1fc9dff6206e492f84dc7d1caf64a1cc
+58
+59         proc print data=kernel.library ; run ;
+
+NOTE: There were 2 observations read from the data set KERNEL.LIBRARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60         proc print data=data.library ; run ;
+
+NOTE: There were 2 observations read from the data set DATA.LIBRARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

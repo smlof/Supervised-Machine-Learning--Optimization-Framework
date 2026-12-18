@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T08:00:53.667424Z",
+  "_captured_run_id": "r_973d69ac22fe4ecfa5ddfabdea073a8c",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set KERNEL.LIBRARY has 2 observations and 2 variables.",
+    "NOTE: The data set KERNEL.OBJECT has 20 observations and 3 variables.",
+    "NOTE: The data set KERNEL.LOCATION has 20 observations and 2 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,35 @@
+                                                   The Jenner System               08:00 Friday, December 18, 2026     1
+
+                                Obs    LIBRARY    LOCATION
+
+                                 1     kernel     C:\AI Book\Software\Data Dictionaries
+                                 2     data       C:\AI Book\Software\Application Data
+
+                                                   The Jenner System               08:00 Friday, December 18, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                      Table name
+
+                                                                         Cumulative    Cumulative
+                      TABLE                     Frequency     Percent     Frequency      Percent
+                      ---------------------------------------------------------------------------
+                      BIAS_CORRECTION                  6        6.00             6         6.00
+                      BOOTSTRAP                        6        6.00            12        12.00
+                      CONTAMINATION                    3        3.00            15        15.00
+                      CONT_EXPERIMENT                  4        4.00            19        19.00
+                      CONT_METRIC                      3        3.00            22        22.00
+                      CONT_RESULTS                     5        5.00            27        27.00
+                      EXPERIMENT                       6        6.00            33        33.00
+                      FEATURES                         4        4.00            37        37.00
+                      HYPERPARAMETERS_DOMAIN           6        6.00            43        43.00
+                      INPUT                            6        6.00            49        49.00
+                      LINK                             4        4.00            53        53.00
+                      MESSAGE                          4        4.00            57        57.00
+                      METRICS                          5        5.00            62        62.00
+                      ML_METHOD                        7        7.00            69        69.00
+                      OUTLIER_DETECTION                5        5.00            74        74.00
+                      OUTPUT                           6        6.00            80        80.00
+                      RESULTS                          8        8.00            88        88.00
+                      RESULTS_METRICS                  4        4.00            92        92.00
+                      STRUCTURE                        8        8.00           100       100.00

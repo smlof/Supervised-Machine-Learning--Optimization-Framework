@@ -1,0 +1,207 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /*
+5          PROGRAM      BOOTSTRAP.SAS
+6          DESCRIPTION  Creates training or testing dataset using bootstrap method.
+7          USAGE        %BOOTSTRAP(data=, output =, samples=, size=, balanced=, random=) ;
+8          PARAMETERS
+9             data     - input dataset
+10            output   - output for bootstrapped dataset
+11            samples  - number of resamples to generate
+12            size     - size of each resample
+13            balanced - balanced resampling, or uniform resampling
+14            random   - seed for pseudorandom numbers
+15         REQUIRES The object, property, location, library data sets must exist.
+16         AUTHORS T.Kolosova and S.Berestizhevsky
+17         REFERENCES
+18            Gleason, J.R. (1988) "Algorithms for balanced bootstrap simulations,"
+19               American Statistician, 42, 263-266;
+20         */
+21         %macro bootstrap(data=, output =, samples=, size=, balanced=, random= );
+22            %if %upcase(&balanced) = B %then
+23               %bootsbalance(data=&data, samples=&samples, random=&random, output = &output);
+24            %else
+25               %bootsuni(data=&data, samples=&samples, random=&random, size=&size, output = &output);
+26         %mend bootstrap;
+27
+28         /* Balanced bootstrap resampling */
+29         %macro bootsbalance (data=, samples=, random=, output =);
+30         *** find number of observations in the input data set;
+31            data _null_;
+32               set &data nobs=_nobs;
+33               call symput('_nobs',trim(left(_nobs)));
+34               stop;
+35            run;
+36
+37            data &output ;
+38               drop _a _cbig _ii _j _jbig _k _s;
+39               array _c(&_nobs) _temporary_; /* cell counts */
+40               array _p(&_nobs) _temporary_; /* pointers */
+41               do _j=1 to &_nobs;
+42                  _c(_j)=&samples;
+43               end;
+44               do _j=1 to &_nobs;
+45                  _p(_j)=_j;
+46               end;
+47               _k=&_nobs; /* number of nonempty cells left */
+48               _jbig=_k; /* index of largest cell */
+49               _cbig = &samples; /* _cbig >= _c(_j) */
+50               do _sample_=1 to &samples;
+51                  do _i=1 to &_nobs;
+52                     do until(_s<=_c(_j));
+53                        _j=ceil(ranuni(&random)*_k);
+54                        /* choose a cell */
+55                        _s=ceil(ranuni(&random)*_cbig);
+56                        /* accept cell? */
+57                     end;
+58                     _l=_p(_j);
+59                     _obs_=_l;
+60                     _c(_j)+-1;
+61                     if _j=_jbig then do;
+62                        _a=floor((&samples-_sample_+_k)/_k);
+63                        if _cbig-_c(_j)>_a then do;
+64                           do _ii=1 to _k;
+65                              if _c(_ii)>_c(_jbig) then _jbig=_ii;
+66                           end;
+67                           _cbig=_c(_jbig);
+68                        end;
+69                     end;
+70                     if _c(_j)=0 then do;
+71                        if _jbig=_k then _jbig=_j;
+72                        _p(_j)=_p(_k);
+73                        _c(_j)=_c(_k);
+74                        _k+-1;
+75                     end;
+76                     set &data point = _l ;
+77                     output;
+78                  end;
+79               end;
+80               stop;
+81            run;
+82         %mend bootsbalance;
+83
+84         /* Uniform bootstrap resampling */
+85         %macro bootsuni (data=, samples=, random=, size=, output= );
+86         *** find number of observations in the input data set;
+87            data _null_;
+88               set &data nobs=_nobs;
+89               call symput('_nobs',trim(left(_nobs)));
+90               stop;
+91            run;
+92
+93            %if %bquote(&size)= %then %let size=&_nobs;
+94            %else %let size = %eval(&size*&_nobs/100) ;
+95
+96            %do sample=1 %to &samples;
+97               data _tmp_&sample ;
+98                  sample = &sample ;
+99                  do _i=1 to &size;
+100                    _p=ceil(ranuni(%eval(&random+&sample))*&_nobs);
+101                    set &data point=_p;
+102                    output ;
+103                 end;
+104                 stop;
+105              run;
+106
+107              %if &sample > 1 %then %do ;
+108                 proc append base = _tmp_1 data = _tmp_&sample ;
+109                 run ;
+110              %end ;
+111           %end;
+112
+113           data &output ;
+114              set _tmp_1 ;
+115           run ;
+116           proc datasets library = work memtype=data noprint ;
+117              delete
+118              %do sample=1 %to &samples;
+119                 _tmp_&sample
+120              %end ;;
+121           run ;
+122           quit ;
+123        %mend bootsuni;
+124
+125
+126        %macro select(data=, samples=, random=, size=, output= );
+127
+128           %if %bquote(&size)= %then %let size=100;
+129
+130           %do sample=1 %to &samples;
+131              data _tmp_&sample ;
+132        	     set &data ;
+133                 sample = &sample ;
+134                 if 100*ranuni(%eval(&random+&sample))<= &size
+135                    then output ;
+136              run;
+137
+138              %if &sample > 1 %then %do ;
+139                 proc append base = _tmp_1 data = _tmp_&sample ;
+140                 run ;
+141              %end ;
+142           %end;
+143
+144           data &output ;
+145              set _tmp_1 ;
+146           run ;
+147
+148           proc datasets library = work memtype=data noprint ;
+149              delete
+150              %do sample=1 %to &samples;
+151                 _tmp_&sample
+152              %end ;;
+153           run ;
+154           quit ;
+155        %mend select;
+156
+157        /* sample of the insurance data: 12 policies */
+158        data work.policies ;
+159           input sid $ industry $ premium employees ;
+160           datalines;
+173        ;
+174        run ;
+
+NOTE: The data set WORK.POLICIES has 12 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+175
+176        %bootstrap(data=work.policies, output=work.boot_bal, samples=4, size=, balanced=B, random=1111) ;
+NOTE: Numeric values have been converted to character values at the places given by: (Line):(Column).
+
+NOTE: There were 1 observations read from the data set WORK.POLICIES.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: The data set WORK.BOOT_BAL has 48 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+177
+178        proc freq data=work.boot_bal ;
+179           tables _sample_ ;
+180        run ;
+NOTE: There were 48 observations read from the data set WORK.BOOT_BAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+181
+182        proc freq data=work.boot_bal ;
+183           tables _obs_ ;
+184        run ;
+NOTE: There were 48 observations read from the data set WORK.BOOT_BAL.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_bootstrap_uniform",
+  "source_file": "bootstrap.sas",
+  "source_blob_sha": "a25ce4ceb5cf8a9ec4f1d88984aa5bc12a3b05a1",
+  "source_commit": "b46ac79958effb01da1e87e4c83072a84db60731",
+  "notes": "Runs the bootstrap.sas macros unmodified, then calls %bootstrap in uniform mode on a 12-row sample; mock data inline."
+}

@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_kernel_dictionary",
+  "source_file": "kernel.sas",
+  "source_blob_sha": "9135fa021e4a3dbed5e9907abfb1cfb6fe2b4653",
+  "source_commit": "b46ac79958effb01da1e87e4c83072a84db60731",
+  "notes": "kernel.sas appended unmodified; only the kernel libref is pointed at the working directory in autoexec.sas; PROC PRINT/FREQ added to show the tables."
+}

@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_libref_macro",
+  "source_file": "libref.sas",
+  "source_blob_sha": "f5b88c039c63519cce3ef0f0f84f46fd9d36b175",
+  "source_commit": "b46ac79958effb01da1e87e4c83072a84db60731",
+  "notes": "libref.sas unmodified; kernel.library mocked with the same shape kernel.sas builds, with locations pointed at ./ instead of Windows paths."
+}
